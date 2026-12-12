@@ -82,7 +82,7 @@
   <section id="done" class="card" hidden>
     <h1>Teşekkürler!</h1>
     <p id="doneText">Verilerin kaydedildi. Bu sekmeyi kapatabilirsin.</p>
-    <button id="dlBtn" class="ghost">Yedek olarak JSON indir</button>
+    <button id="dlBtn" class="ghost" hidden>Verileri JSON olarak indir</button>
   </section>
 </main>
 
@@ -92,8 +92,8 @@ const CONFIG = {
   // Apps Script Web App URL'si. Boş bırakılırsa veriler sadece tarayıcıda tutulur (test modu).
   ENDPOINT: "https://script.google.com/macros/s/AKfycbx0CBkr7hYsDBzRDSMWTemufauK0psvOvX0Pb1u1Yvi70ZK0ftVddPMPqLeuAo6VhuwOQ/exec",
   FIXED_PASSWORD: ".tie5Roanl", // CMU keystroke veri seti ile aynı şifre
-  REPS_FIXED: 15,               // kısım 1: sabit şifre tekrar sayısı
-  REPS_CUSTOM: 10,              // kısım 2: kendi şifresi tekrar sayısı
+  REPS_FIXED: 10,               // kısım 1: sabit şifre tekrar sayısı
+  REPS_CUSTOM: 7,               // kısım 2: kendi şifresi tekrar sayısı
   CUSTOM_MIN_LEN: 6
 };
 /* =================================================== */
@@ -275,9 +275,16 @@ function send(row) {
 async function finish() {
   customPassword = ""; target = "";
   $("task").hidden = true; $("done").hidden = false;
-  if (!CONFIG.ENDPOINT) $("doneText").textContent = "Test modu: sunucu adresi ayarlı değil. Verileri JSON olarak indirebilirsin.";
+  // İndirme butonu sadece bir sorun olduğunda görünür; normalde sadece teşekkür ekranı.
+  if (!CONFIG.ENDPOINT) {
+    $("doneText").textContent = "Test modu: sunucu adresi ayarlı değil. Verileri JSON olarak indirebilirsin.";
+    $("dlBtn").hidden = false;
+  }
   await Promise.allSettled(pending);
-  if (saved.some(r => r._send_error)) $("doneText").textContent = "Bazı denemeler gönderilemedi. Lütfen aşağıdan JSON'u indirip bana gönder.";
+  if (saved.some(r => r._send_error)) {
+    $("doneText").textContent = "Bağlantı sorunu nedeniyle bazı denemeler gönderilemedi. Lütfen aşağıdan dosyayı indirip bana gönder.";
+    $("dlBtn").hidden = false;
+  }
 }
 
 $("dlBtn").addEventListener("click", () => {
