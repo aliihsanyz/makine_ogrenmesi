@@ -199,7 +199,10 @@ function log(e) {
 }
 
 const pw = $("pw");
-pw.addEventListener("keyup", log);
+pw.addEventListener("keyup", e => {
+  if (!events.some(ev => ev.type === "keydown")) return;
+  log(e);
+});
 pw.addEventListener("input", log);
 pw.addEventListener("paste", log);
 pw.addEventListener("keydown", e => {
